@@ -198,14 +198,21 @@
   //    当選連絡のためユーザーを確定する必要があるので、ヒントと違いログインを求める。
   async function claimRareTicket(area) {
     if (!AREA_NAME[area]) { done("地区が指定されていません。掲示のQRから開いてね。"); return; }
-    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-
     const setRare = (text, cta, foot) => {
       document.getElementById("rareText").innerHTML = toRuby(text);
       document.getElementById("rareCta").innerHTML = toRuby(cta);
       document.getElementById("rareFoot").innerHTML = toRuby(foot);
       show("rareView");
     };
+
+    // 12/20で終了。設置物を片づけるまで、抽選QRを読んだ人に券を出さない（APIも呼ばない）
+    if (Date.now() >= Date.parse("2026-12-21T00:00:00+09:00")) {
+      setRare("ここまで 来(き)てくれて<br>ありがとう！",
+              "抽選券(ちゅうせんけん)は 12月(がつ)20日(にち)で しめきりました",
+              "「ななおのなぞをおいかけ隊(たい)」は 12月(がつ)20日(にち)で 終了(しゅうりょう)しました。次(つぎ)の 開催(かいさい)が 決(き)まったら、公式(こうしき)LINEで お知(し)らせします。");
+      return;
+    }
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
 
     let r;
     try {
